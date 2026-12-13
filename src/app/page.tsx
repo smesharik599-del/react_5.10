@@ -1,5 +1,7 @@
 import MovieCard from "@/components/MovieCard/MovieCard";
 import styles from "@/components/MovieCard/MovieCard.module.css";
+import Alert from "@/components/Alert";
+import { th } from "date-fns/locale";
 type Movie = {
   id: number;
   title: string;
@@ -20,8 +22,11 @@ type GenreListResponse = {
 type MovieSearchResponse = {
   results: Movie[];
 };
-
+const delay = (ms: number) => {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+};
 export default async function Home() {
+  await delay(6000);
   const apiKey = process.env.TMDB_API_KEY;
   if (!apiKey) {
     throw new Error("Нет ключа");
@@ -36,13 +41,39 @@ export default async function Home() {
   if (!genreResponse.ok) {
     throw new Error(`Failed to fetch genres: ${genreResponse.status}`);
   }
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`Failed to fetch movies: ${response.status}`);
+
+  const genreResponsereq = async function () {
+    const genreResponse = await fetch(genreurl);
+    if (!genreResponse.ok) {
+      return `Failed to fetch genres: ${genreResponse.status}`;
+    }
+    return genreResponse;
+  };
+  const responsereq = async function () {
+    const response = await fetch(url);
+    if (!response.ok) {
+      return `Failed to fetch movies: ${response.status}`;
+    }
+    return response;
+  };
+  // const response = await fetch(url);
+  // if (!response.ok) {
+  //   throw new Error(`Failed to fetch movies: ${response.status}`);
+  // }
+  const responsesuc = await responsereq();
+  // if (typeof responsesuc === "string"){
+  //   throw new Error(responsesuc)
+  // }
+  const genreResponsesuc = await genreResponsereq();
+  if (typeof genreResponsesuc === "string") {
+    throw new Error(genreResponsesuc);
   }
 
-  const data: MovieSearchResponse = await response.json();
-  const genredata: GenreListResponse = await genreResponse.json();
+  let data: MovieSearchResponse = { results: [] };
+  if (typeof responsesuc != "string") {
+    data = await responsesuc.json();
+  }
+  const genredata: GenreListResponse = await genreResponsesuc.json();
 
   const genrenamesandfilms = data.results.map((film) => {
     const filmgenre = film.genre_ids.map(
@@ -64,9 +95,11 @@ export default async function Home() {
         {data.results.length}
       </p>
       <section className={styles.movieList}>
-        {filmwithposters.map((film) => (
-          <MovieCard key={film.id} film={film} />
-        ))}
+        {typeof responsesuc === "string" ? (
+          <Alert error={responsesuc} />
+        ) : (
+          filmwithposters.map((film) => <MovieCard key={film.id} film={film} />)
+        )}
       </section>
     </main>
   );
