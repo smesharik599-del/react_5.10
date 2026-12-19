@@ -23,7 +23,11 @@ export default function MovieCard({ film }: MovieCardProps) {
       <div className={styles.cardBody}>
         <div className={styles.posterWrapper}>
           {film.posterURL ? (
-            <img src={film.posterURL} alt="hh" className={styles.posterImage} />
+            <img
+              src={film.posterURL}
+              alt={film.title}
+              className={styles.posterImage}
+            />
           ) : (
             <img src="#" alt={film.title}></img>
           )}
@@ -38,8 +42,8 @@ export default function MovieCard({ film }: MovieCardProps) {
           <div className={styles.genresList}>
             {film.filmgenre.map(
               (genre) =>
-                genre || (
-                  <Tag className={styles.genreTag} key={film.id}>
+                genre && (
+                  <Tag className={styles.genreTag} key={`${film.id}-${genre}`}>
                     {genre}
                   </Tag>
                 ),

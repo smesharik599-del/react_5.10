@@ -5,7 +5,7 @@ export function Shorted(disc: string, MaxLength: number) {
 
   const LastIn = disc.lastIndexOf(" ", MaxLength);
   if (LastIn === -1) {
-    return disc.slice(0, MaxLength) + "...";
+    return disc;
   }
   return disc.slice(0, LastIn) + "...";
 }
